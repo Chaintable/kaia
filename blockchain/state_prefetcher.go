@@ -103,7 +103,8 @@ func precacheTransaction(chain ChainContext, author *common.Address, statedb *st
 	if err != nil {
 		return err
 	}
-	// Create the EVM and execute the transaction
+	// Create the EVM and execute the transaction without VM tracing
+	cfg = vmConfigWithoutTracer(cfg)
 	blockContext := NewEVMBlockContext(header, chain, author)
 	txContext := NewEVMTxContext(msg, header, chain.Config())
 	vm := vm.NewEVM(blockContext, txContext, statedb, chain.Config(), &cfg)
