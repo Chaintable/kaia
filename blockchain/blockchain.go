@@ -450,7 +450,7 @@ func (bc *BlockChain) prefetchTxWorker(index int) {
 			logger.Debug("failed to retrieve stateDB for prefetchTxWorker", "err", err)
 			continue
 		}
-		vmCfg := bc.vmConfig
+		vmCfg := vmConfigWithoutTracer(bc.vmConfig)
 		vmCfg.Prefetching = true
 		bc.prefetcher.PrefetchTx(followup.block, followup.ti, stateDB, vmCfg, followup.followupInterrupt)
 	}
@@ -2067,7 +2067,7 @@ func (bc *BlockChain) insertChain(chain types.Blocks) (int, []interface{}, []*ty
 						return
 					}
 
-					vmCfg := bc.vmConfig
+					vmCfg := vmConfigWithoutTracer(bc.vmConfig)
 					vmCfg.Prefetching = true
 					bc.prefetcher.Prefetch(followup, throwaway, vmCfg, &followupInterrupt)
 
@@ -2714,7 +2714,7 @@ func (bc *BlockChain) ValidateProposalExecution(block *types.Block) error {
 	if err != nil {
 		return err
 	}
-	receipts, _, usedGas, _, _, err := bc.processor.Process(block, stateDB, bc.vmConfig)
+	receipts, _, usedGas, _, _, err := bc.processor.Process(block, stateDB, vmConfigWithoutTracer(bc.vmConfig))
 	if err == nil {
 		err = bc.validator.ValidateState(block, parent, stateDB, receipts, usedGas)
 	}

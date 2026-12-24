@@ -21,6 +21,7 @@ import (
 	"slices"
 
 	"github.com/kaiachain/kaia/blockchain/types"
+	"github.com/kaiachain/kaia/blockchain/vm"
 	"github.com/kaiachain/kaia/common"
 	"github.com/kaiachain/kaia/pipeline/leader"
 	ptracer "github.com/kaiachain/kaia/pipeline/tracer"
@@ -148,4 +149,14 @@ func convertGenesisAllocToPipeline(alloc GenesisAlloc) ptypes.GenesisAlloc {
 
 	logger.Info("Converted genesis alloc to pipeline types", "allocCount", len(pipelineAlloc))
 	return pipelineAlloc
+}
+
+// vmConfigWithoutTracer returns a copy of cfg with VM tracing disabled for
+// speculative execution paths (prefetching, proposal validation) that must
+// not drive or race with the single-threaded pipeline tracer.
+func vmConfigWithoutTracer(cfg vm.Config) vm.Config {
+	cfg.Debug = false
+	cfg.Tracer = nil
+	cfg.EnableInternalTxTracing = false
+	return cfg
 }
