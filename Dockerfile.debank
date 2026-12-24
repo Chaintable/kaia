@@ -1,4 +1,4 @@
-FROM golang:1.25.6-bookworm as builder
+FROM golang:1.26.12-bookworm AS builder
 
 SHELL ["/bin/bash", "-c"]
 
@@ -26,7 +26,10 @@ RUN make kcn && \
 
 FROM ubuntu:24.04
 
-RUN apt-get update && apt-get install -y ca-certificates wget libsnappy-dev libjemalloc-dev
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates wget libsnappy-dev libjemalloc-dev && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /kaia/build/bin/* /klaytn-docker-pkg/bin/
 COPY --from=builder /kaia/build/packaging/linux/bin/* /klaytn-docker-pkg/bin/
